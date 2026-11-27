@@ -41,14 +41,24 @@ from app.banco.sessao import obter_fabrica_de_sessao
 # estrangeiras de `Mencao` — este semeador roda sozinho, fora do `main`, que é
 # quem normalmente importa todas as tabelas.
 from app.banco.tabelas_catalogo import Tema, UnidadeNegocio  # noqa: F401
+
+# `tabelas_stakeholders` entra pelo mesmo motivo (achado em 2026-11-27, rodando
+# este script sozinho após a `0099`, que deu a `Mencao` uma chave estrangeira
+# para `instituicao`): sem o módulo importado, o SQLAlchemy não acha a tabela
+# ao montar o `DELETE` e falha com `NoReferencedTableError`, em tempo de
+# execução — mesma razão do comentário de `main.py` sobre este mesmo padrão.
+from app.banco import tabelas_stakeholders  # noqa: F401
 from app.banco.tabelas_score import Mencao, ScoreFonte, ScoreMesFonte
 from app.dominio.ingestao_score import MencaoLida, somar
 
 logger = logging.getLogger(__name__)
 
-#: Mesma janela da lente institucional, que já tem dado de verdade — para o
-#: mês mais completo (`repositorio_score.mes_mais_completo`) juntar as cinco.
-MESES = [date(2026, mes, 1) for mes in range(1, 9)]
+#: ATÉ NOVEMBRO, e não só até agosto como a institucional (que é dado real
+#: transcrito, `semear_lentes.py`, e fica só em Jan-Ago): por pedido
+#: (2026-11-27), para validar em localhost o aviso de "mês em andamento" no
+#: mês corrente — essas quatro lentes continuam sendo só enredo, então
+#: estender a janela delas não finge mais medição do que já havia.
+MESES = [date(2026, mes, 1) for mes in range(1, 12)]
 
 TEMAS = [
     "Tarifa", "Universalização", "Regulação", "Qualidade da água",
@@ -100,6 +110,10 @@ def _imprensa_ou_mercado(por_mes: int) -> list[MencaoLida]:
             publico_alvo="geral",
             atributo=random.choice(ATRIBUTOS),
             tema_texto=random.choice(TEMAS),
+            #: SEM ISTO, o filtro "Empresa" da lente nunca tinha opção nenhuma
+            #: para Imprensa/Mercado — por pedido (2026-11-27), para validar
+            #: em localhost.
+            unidade_texto=random.choice(CONCESSIONARIAS),
         )
         for mes in MESES
         for _ in range(random.randint(por_mes - 4, por_mes + 4))
@@ -184,7 +198,7 @@ def principal() -> None:
         total += _gravar(sessao, "approach_cm", _clientes(500))
         sessao.commit()
         logger.info("Menções de mentira: %s linhas gravadas.", total)
-        print(f"Menções de mentira: {total} linhas gravadas (Jan-Ago 2026, 4 lentes).")
+        print(f"Menções de mentira: {total} linhas gravadas (Jan-Nov 2026, 4 lentes).")
     finally:
         sessao.close()
 
