@@ -1045,6 +1045,28 @@ def test_a_empresa_entra_nas_opcoes_de_filtro(sessao, sociedade_de_junho):
     assert "Águas do Rio" in opcoes.empresas
 
 
+def test_todas_as_empresas_entram_no_filtro_mesmo_com_mais_de_20(sessao):
+    """`_concessionarias` cortava em 20 pelo volume — uma empresa pouco citada
+    (a holding, por exemplo) nunca chegava do servidor, e a busca do filtro
+    nunca a achava porque ela nem estava na lista. Sem limite agora: 25
+    empresas distintas, a menos citada de todas incluída."""
+    clipei = sessao.scalars(select(ScoreFonte).where(ScoreFonte.codigo == "clipei")).one()
+    for i in range(24):
+        for _ in range(2):
+            unidade = f"Empresa {i:02d}"
+            sessao.add(Mencao(fonte_id=clipei.id, mes=MES, sentimento="neu", unidade_texto=unidade))
+    #: A 25ª, com UMA menção só — a menos citada de todas, a que o limite
+    #: antigo (por volume, decrescente) sempre deixava de fora.
+    sessao.add(Mencao(fonte_id=clipei.id, mes=MES, sentimento="neu", unidade_texto="Aegea Holding"))
+
+    opcoes = obter_opcoes_de_filtro(
+        sessao=sessao, usuario=_QuemOlha(), codigo="imprensa", mes="2026-06"
+    )
+
+    assert len(opcoes.empresas) == 25
+    assert "Aegea Holding" in opcoes.empresas
+
+
 def test_o_painel_da_IMPRENSA_tambem_diz_o_que_recorta(sessao, imprensa_de_junho):
     """O contrapeso, e ele corrige uma premissa minha: a Imprensa NÃO tem painel
     de temas — os dois dela são o tier do veículo e a matriz de jornalistas.
