@@ -440,7 +440,7 @@ def opcoes_de_filtro(sessao: Session, lente_id: int, mes: date) -> dict[str, lis
         )
         return [valor for valor, _ in sessao.execute(consulta) if valor]
 
-    def _concessionarias(quantos: int) -> list[str]:
+    def _concessionarias() -> list[str]:
         """As concessionárias do mês, PELO NOME DO CADASTRO quando ele resolve.
 
         É `_mais_presentes` com uma junção a mais, e a junção é a razão de esta
@@ -455,6 +455,12 @@ def opcoes_de_filtro(sessao: Session, lente_id: int, mes: date) -> dict[str, lis
         casa o nome do cadastro OU o texto cru). Agrupar por um caminho e filtrar
         por outro faz a opção escolhida devolver menos linhas do que a lista
         prometia.
+
+        SEM LIMITE, ao contrário de `_mais_presentes`/autor: o comentário da
+        chamadora explicava "numa base nacional são dezenas" — poucas o
+        bastante pra não pesar na consulta, e um teto fixo só escondia quem não
+        estava entre as mais citadas (caso real: "Aegea", a holding, sumia da
+        busca do filtro por nunca entrar nas 20 primeiras).
         """
         consulta = (
             select(CONCESSIONARIA, func.count().label("total"))
@@ -470,7 +476,6 @@ def opcoes_de_filtro(sessao: Session, lente_id: int, mes: date) -> dict[str, lis
             )
             .group_by(CONCESSIONARIA)
             .order_by(func.count().desc(), CONCESSIONARIA.asc())
-            .limit(quantos)
         )
         return [valor for valor, _ in sessao.execute(consulta) if valor]
 
@@ -503,10 +508,8 @@ def opcoes_de_filtro(sessao: Session, lente_id: int, mes: date) -> dict[str, lis
         #: O AUTOR É O ÚNICO CORTADO: os outros cabem numa lista (25 UFs, 40
         #: subtemas, 4 perfis), e o autor são 1.745 no mês real.
         "autores": _mais_presentes(Mencao.autor, 20),
-        #: A concessionária citada. Cortada como o autor, pelo mesmo motivo: numa
-        #: base nacional são dezenas, e a lista por volume responde "quem está
-        #: aparecendo este mês".
-        "empresas": _concessionarias(20),
+        #: A concessionária citada. Sem corte — ver o motivo em `_concessionarias`.
+        "empresas": _concessionarias(),
         # -- a taxonomia de temas do CRM, pelas menções ligadas a ela ----------
         #
         # SÓ O QUE APARECE NO MÊS, como as outras: os nomes dos pilares, temas
