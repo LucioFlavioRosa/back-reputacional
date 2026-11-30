@@ -183,15 +183,19 @@ class DossieSaida(BaseModel):
     #: Os temas (Subcategoria da Clipei) mais falados do mês — ver
     #: `temas_mais_falados`. Vazio na Institucional.
     temas_mais_falados: BlocoSaida
-    #: O BLOCO "ÚLTIMAS MATÉRIAS" SAIU DAQUI em 23/10/2026. Ele listava as
-    #: matérias por trás da nota no corpo do dossiê; agora quem as mostra é o
-    #: MODAL de aprofundamento, no recorte do veículo que a pessoa clicou no
-    #: Termômetro — o princípio que o produto já seguia nos outros cliques:
-    #: "ao clicar em um dado temos que abrir um modal com o deep diving".
+    #: O BLOCO "ÚLTIMAS MATÉRIAS" VOLTOU AQUI em 27/11/2026. Tinha saído em
+    #: 23/10/2026 por sobrepor o modal de aprofundamento que abria ao clicar no
+    #: mês da Evolução — mas o cliente (PPT "Considerações Painel KPIs e
+    #: Risck", slide 10) pediu o oposto: tirar justamente ESSE popup e deixar
+    #: o conteúdo dele já na home, porque repetia o resto da tela. Das cinco
+    #: seções do popup, só esta não tinha equivalente na home.
     #:
-    #: A FUNÇÃO `materias_recentes` CONTINUA, e é a mesma: ela alimenta
-    #: `itens_do_recorte` na rota do recorte, que é o que o modal desenha.
-    #: Saiu o campo do dossiê, não a leitura.
+    #: A FUNÇÃO `materias_recentes` É A MESMA que alimenta `itens_do_recorte`
+    #: no `/recorte` (o modal continua existindo, só não abre mais ao clicar
+    #: no mês — segue abrindo pros outros cliques: atributo, tema, tier,
+    #: veículo). Reage ao `filtro` da tela, então já nasce "filtrável" (pedido
+    #: do mesmo slide), sem endpoint novo.
+    ultimas_materias: BlocoSaida
     fatos: list[FatoSaida] = Field(default_factory=list)
     #: DOIS para quem alcança a lente inteira — e UM para quem não alcança o
     #: diretório. O piso desceu de 2 para 1 porque o painel que NOMEIA gente de

@@ -138,12 +138,12 @@ def institucional_de_junho(sessao):
 
 
 def _itens(sessao, codigo: str = "imprensa", **filtro):
-    """A lista de itens — hoje pela rota do RECORTE, não pelo dossiê.
+    """A lista de itens do MODAL de aprofundamento (rota do recorte), que o
+    clique num veículo do Termômetro abre.
 
-    O bloco "Últimas matérias" saiu do dossiê em 23/10/2026: quem mostra as
-    matérias é o MODAL de aprofundamento, que o clique num veículo do Termômetro
-    abre. A função que as monta (materias_recentes) é a MESMA — estes testes
-    cobrem a leitura, e só mudou por onde ela chega.
+    MESMA FUNÇÃO (materias_recentes) que `dossie.ultimas_materias` usa desde
+    27/11/2026 — ver os testes logo abaixo de `test_filtrar_por_tier_muda_a_
+    nota_e_marca_o_recorte`.
     """
     parametros = dict(
         tier=None, veiculo=None, atributo=None, tema=None, perfil_autor=None, uf=None,
@@ -194,6 +194,30 @@ def test_filtrar_por_tier_muda_a_nota_e_marca_o_recorte(sessao, imprensa_de_junh
     assert dossie.nota == 100
     # vs. a nota sem filtro (66): delta = 100 - 66 = 34.
     assert dossie.delta == 34
+
+
+def test_ultimas_materias_volta_ao_dossie_e_bate_com_o_modal(sessao, imprensa_de_junho):
+    """27/11/2026: o popup do mês saiu (PPT "Considerações Painel KPIs e
+    Risck", slide 10) e "Últimas matérias" voltou pro corpo do dossiê — mesma
+    leitura que o modal de aprofundamento já mostrava, só que direto na home,
+    sem precisar clicar."""
+    dossie = _dossie(sessao)
+
+    assert dossie.ultimas_materias.titulo == "Últimas matérias"
+    assert dossie.ultimas_materias.tipo == "tabela"
+    assert len(dossie.ultimas_materias.dados) == 6
+    assert dossie.ultimas_materias.dados == _itens(sessao).dados
+
+
+def test_ultimas_materias_reage_ao_filtro_da_tela(sessao, imprensa_de_junho):
+    """O mesmo pedido (slide 10): a lista nasce filtrável de graça, porque usa
+    o `filtro` que já chega no endpoint — sem rota nova."""
+    sem_filtro = _dossie(sessao)
+    filtrado = _dossie(sessao, tier="muito_relevante")
+
+    assert len(filtrado.ultimas_materias.dados) == 2
+    assert all(linha["veiculo"] == "Veículo A" for linha in filtrado.ultimas_materias.dados)
+    assert len(filtrado.ultimas_materias.dados) < len(sem_filtro.ultimas_materias.dados)
 
 
 def test_filtrar_por_veiculo_muda_a_nota_tambem(sessao, imprensa_de_junho):

@@ -177,12 +177,14 @@ class _QuemOlha:
 
 
 def _itens_do_recorte(sessao, codigo: str, mes: str = "2026-06"):
-    """A lista de itens — hoje ela chega pela rota do RECORTE, e não pelo dossiê.
+    """A lista de itens do MODAL de aprofundamento (rota do recorte).
 
-    O bloco "Últimas matérias" saiu do dossiê em 23/10/2026: quem mostra as
-    menções agora é o MODAL de aprofundamento. A função que as monta
-    (materias_recentes) é a MESMA, e é por isso que estes testes continuam —
-    eles cobrem a leitura, não o lugar onde ela aparecia.
+    MESMA FUNÇÃO (materias_recentes) que `dossie.ultimas_materias` usa desde
+    27/11/2026 — o bloco tinha saído do dossiê em 23/10/2026 e voltou por
+    pedido do cliente (PPT "Considerações Painel KPIs e Risck", slide 10): o
+    popup do mês repetia o resto da home, e esta lista era a única exceção.
+    O modal continua existindo, para os outros cliques (atributo, tema, tier,
+    veículo) — só o do mês parou de abrir.
     """
     from app.api.lentes import obter_recorte
 
@@ -214,7 +216,7 @@ def test_cada_bloco_carrega_a_ficha_de_procedencia(sessao):
     """A ficha VIAJA COM O DADO, e não numa página de documentação: é o que
     garante que os dois não se separem quando a fonte mudar."""
     dossie = _dossie(sessao, "imprensa")
-    for bloco in [dossie.evolucao, *dossie.paineis]:
+    for bloco in [dossie.evolucao, dossie.ultimas_materias, *dossie.paineis]:
         assert bloco.ficha.origem, f"{bloco.titulo} sem origem"
         assert bloco.ficha.fonte, f"{bloco.titulo} sem fonte"
 
