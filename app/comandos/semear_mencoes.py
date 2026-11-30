@@ -35,19 +35,18 @@ from datetime import date
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
-from app.banco.sessao import obter_fabrica_de_sessao
-
-# `UnidadeNegocio` e `Tema` entram para o mapeamento resolver as chaves
-# estrangeiras de `Mencao` — este semeador roda sozinho, fora do `main`, que é
-# quem normalmente importa todas as tabelas.
-from app.banco.tabelas_catalogo import Tema, UnidadeNegocio  # noqa: F401
-
 # `tabelas_stakeholders` entra pelo mesmo motivo (achado em 2026-11-27, rodando
 # este script sozinho após a `0099`, que deu a `Mencao` uma chave estrangeira
 # para `instituicao`): sem o módulo importado, o SQLAlchemy não acha a tabela
 # ao montar o `DELETE` e falha com `NoReferencedTableError`, em tempo de
 # execução — mesma razão do comentário de `main.py` sobre este mesmo padrão.
 from app.banco import tabelas_stakeholders  # noqa: F401
+from app.banco.sessao import obter_fabrica_de_sessao
+
+# `UnidadeNegocio` e `Tema` entram para o mapeamento resolver as chaves
+# estrangeiras de `Mencao` — este semeador roda sozinho, fora do `main`, que é
+# quem normalmente importa todas as tabelas.
+from app.banco.tabelas_catalogo import Tema, UnidadeNegocio  # noqa: F401
 from app.banco.tabelas_score import Mencao, ScoreFonte, ScoreMesFonte
 from app.dominio.ingestao_score import MencaoLida, somar
 
