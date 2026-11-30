@@ -1779,13 +1779,16 @@ def _inicio_do_mes_seguinte(mes: date) -> date:
 
 
 def matriz_de_jornalistas(
-    sessao: Session, veiculo: str | None = None
+    sessao: Session, veiculo: tuple[str, ...] = ()
 ) -> list[JornalistaMatriz]:
     """A matriz é cadastro à mão, não vem de `mencao` — só `veiculo` filtra
-    aqui: tier/atributo/tema não são atributo de jornalista nenhum."""
+    aqui: tier/atributo/tema não são atributo de jornalista nenhum.
+
+    MULTISSELEÇÃO (27/11/2026): `veiculo` é a tupla de `FiltroDeMencoes`, e o
+    chamador (`leitura_das_lentes.paineis`) manda ela direto."""
     condicoes = [JornalistaMatriz.ativo.is_(True)]
     if veiculo:
-        condicoes.append(JornalistaMatriz.veiculo == veiculo)
+        condicoes.append(JornalistaMatriz.veiculo.in_(veiculo))
     return list(
         sessao.scalars(
             select(JornalistaMatriz)

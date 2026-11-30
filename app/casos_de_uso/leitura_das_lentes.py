@@ -413,7 +413,7 @@ def paineis(
     if lente.codigo == "imprensa":
         tiers = repositorio_lentes.composicao_por_tier(sessao, lente.id, mes, calibracao, filtro)
         matriz = repositorio_lentes.matriz_de_jornalistas(
-            sessao, veiculo=filtro.veiculo if filtro else None
+            sessao, veiculo=filtro.veiculo if filtro else ()
         )
         linhas = []
         for pessoa in matriz:
@@ -831,7 +831,9 @@ def trilha_do_recorte(codigo_da_lente: str, filtro: FiltroDeMencoes) -> list[Pas
             #: "Rede"; na Imprensa, "Veículo". É a mesma coluna com dois nomes, e
             #: quem lê a trilha espera o nome que viu na aba.
             dimensao=rotulos.get(chave) or ROTULO_DA_DIMENSAO[chave],
-            valor=valores[chave],
+            #: VÁRIOS VALORES JUNTOS COM ", " — a trilha é texto para ler, não o
+            #: parâmetro da URL; "RJ, SP" é como alguém leria o degrau.
+            valor=", ".join(valores[chave]),
         )
         for chave in ordem
         if valores.get(chave)

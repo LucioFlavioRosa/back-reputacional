@@ -310,32 +310,68 @@ class FiltroDeMencoes:
     EMPILHAM-SE, e é o nível 3 do pacote: escolher uma UF e, dentro dela, um
     perfil. Todas as dimensões preenchidas valem JUNTAS — cada uma é um `and` na
     consulta, nunca a última vencendo as outras.
+
+    CADA DIMENSÃO É UMA TUPLA, não um valor só — MULTISSELEÇÃO por pedido
+    (27/11/2026): marcar dois veículos é "o OU dos dois", não troca de escolha.
+    O `and` entre dimensões continua (veículo E tier), só o `or` DENTRO de uma
+    dimensão é novo. `__post_init__` aceita `str` solto, qualquer sequência, ou
+    `None`, e normaliza para tupla — por isso quase nenhuma das ~180 chamadas de
+    teste existentes (`FiltroDeMencoes(tier="T1")`) precisou mudar.
     """
 
-    tier: str | None = None
-    veiculo: str | None = None
-    atributo: str | None = None
-    tema_texto: str | None = None
-    perfil_autor: str | None = None
-    uf: str | None = None
-    subtema: str | None = None
-    autor: str | None = None
+    tier: tuple[str, ...] = ()
+    veiculo: tuple[str, ...] = ()
+    atributo: tuple[str, ...] = ()
+    tema_texto: tuple[str, ...] = ()
+    perfil_autor: tuple[str, ...] = ()
+    uf: tuple[str, ...] = ()
+    subtema: tuple[str, ...] = ()
+    autor: tuple[str, ...] = ()
     #: A concessionária como o fornecedor a nomeia (`mencao.unidade_texto`). É a
     #: terceira dimensão prioritária do pacote, e era a única dos dois painéis da
     #: lente sem lugar aqui: clicar na barra de uma concessionária não tinha para
     #: onde ir.
-    empresa: str | None = None
+    empresa: tuple[str, ...] = ()
     #: A TAXONOMIA DE TEMAS DO CRM (v4), pelo NOME de cada nível: o pilar (N1,
     #: `bloco_tema`), o tema estratégico (N2, `macro_tema`) e o tema (N3,
     #: `tema`). Casam pela menção ligada a um tema do cadastro (`tema_id`) —
     #: é o vínculo que a carga real traz; menção só com o texto do fornecedor
     #: não entra em nenhum dos três.
-    tema_n1: str | None = None
-    tema_n2: str | None = None
-    tema_n3: str | None = None
+    tema_n1: tuple[str, ...] = ()
+    tema_n2: tuple[str, ...] = ()
+    tema_n3: tuple[str, ...] = ()
     #: O SENTIMENTO DA MENÇÃO (`pos`/`neu`/`neg`), filtro rápido da Imprensa por
     #: pedido — o mesmo gesto do termômetro no CRM dos Stakeholders.
-    sentimento: str | None = None
+    sentimento: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        #: NORMALIZA CADA CAMPO PARA TUPLA — aceita o `str` solto de sempre (uma
+        #: rota que manda `tier=T1`), uma lista/tupla (multisseleção) ou `None`
+        #: (campo vazio), sempre o mesmo contrato por dentro. `object.__setattr__`
+        #: porque a classe é `frozen`.
+        for campo in (
+            "tier",
+            "veiculo",
+            "atributo",
+            "tema_texto",
+            "perfil_autor",
+            "uf",
+            "subtema",
+            "autor",
+            "empresa",
+            "tema_n1",
+            "tema_n2",
+            "tema_n3",
+            "sentimento",
+        ):
+            valor = getattr(self, campo)
+            if valor is None:
+                normalizado: tuple[str, ...] = ()
+            elif isinstance(valor, str):
+                normalizado = (valor,)
+            else:
+                normalizado = tuple(valor)
+            object.__setattr__(self, campo, normalizado)
 
     @property
     def ativo(self) -> bool:

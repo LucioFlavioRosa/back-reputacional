@@ -127,23 +127,32 @@ def obter_dossie(
     usuario: UsuarioLogado,
     codigo: str,
     mes: Annotated[str, Query(description="AAAA-MM")],
-    tier: Annotated[str | None, Query()] = None,
-    veiculo: Annotated[str | None, Query()] = None,
-    atributo: Annotated[str | None, Query()] = None,
-    tema: Annotated[str | None, Query()] = None,
+    #: LISTA, não `str` — MULTISSELEÇÃO por dimensão (27/11/2026): a query
+    #: string repete o parâmetro (`?tier=T1&tier=T2`), o FastAPI já junta
+    #: sozinho, e `FiltroDeMencoes` normaliza o resto.
+    tier: Annotated[list[str] | None, Query()] = None,
+    veiculo: Annotated[list[str] | None, Query()] = None,
+    atributo: Annotated[list[str] | None, Query()] = None,
+    tema: Annotated[list[str] | None, Query()] = None,
     #: As dimensões que o padrão Aegea trouxe (0055). Elas se empilham com as de
     #: cima: `?uf=RJ&perfil_autor=Figura+pública` é "figuras públicas no Rio", e
     #: não uma coisa ou a outra. É o nível 3 do pacote, e é o que faz um link
     #: reproduzir o ponto exato do caminho.
-    perfil_autor: Annotated[str | None, Query()] = None,
-    uf: Annotated[str | None, Query()] = None,
-    subtema: Annotated[str | None, Query()] = None,
-    autor: Annotated[str | None, Query()] = None,
-    empresa: Annotated[str | None, Query()] = None,
-    tema_n1: Annotated[str | None, Query(description="pilar (N1) da taxonomia, pelo nome")] = None,
-    tema_n2: Annotated[str | None, Query(description="tema estratégico (N2), pelo nome")] = None,
-    tema_n3: Annotated[str | None, Query(description="tema (N3) do cadastro, pelo nome")] = None,
-    sentimento: Annotated[str | None, Query(description="pos, neu ou neg")] = None,
+    perfil_autor: Annotated[list[str] | None, Query()] = None,
+    uf: Annotated[list[str] | None, Query()] = None,
+    subtema: Annotated[list[str] | None, Query()] = None,
+    autor: Annotated[list[str] | None, Query()] = None,
+    empresa: Annotated[list[str] | None, Query()] = None,
+    tema_n1: Annotated[
+        list[str] | None, Query(description="pilar (N1) da taxonomia, pelo nome")
+    ] = None,
+    tema_n2: Annotated[
+        list[str] | None, Query(description="tema estratégico (N2), pelo nome")
+    ] = None,
+    tema_n3: Annotated[
+        list[str] | None, Query(description="tema (N3) do cadastro, pelo nome")
+    ] = None,
+    sentimento: Annotated[list[str] | None, Query(description="pos, neu ou neg")] = None,
 ) -> DossieSaida:
     """A lente inteira: nota, KPIs, evolução, dois painéis, texto e ações.
 
@@ -335,19 +344,28 @@ def obter_recorte(
     usuario: UsuarioLogado,
     codigo: str,
     mes: Annotated[str, Query(description="AAAA-MM")],
-    tier: Annotated[str | None, Query()] = None,
-    veiculo: Annotated[str | None, Query()] = None,
-    atributo: Annotated[str | None, Query()] = None,
-    tema: Annotated[str | None, Query()] = None,
-    perfil_autor: Annotated[str | None, Query()] = None,
-    uf: Annotated[str | None, Query()] = None,
-    subtema: Annotated[str | None, Query()] = None,
-    autor: Annotated[str | None, Query()] = None,
-    empresa: Annotated[str | None, Query()] = None,
-    tema_n1: Annotated[str | None, Query(description="pilar (N1) da taxonomia, pelo nome")] = None,
-    tema_n2: Annotated[str | None, Query(description="tema estratégico (N2), pelo nome")] = None,
-    tema_n3: Annotated[str | None, Query(description="tema (N3) do cadastro, pelo nome")] = None,
-    sentimento: Annotated[str | None, Query(description="pos, neu ou neg")] = None,
+    #: LISTA, não `str` — MULTISSELEÇÃO por dimensão (27/11/2026): a query
+    #: string repete o parâmetro (`?tier=T1&tier=T2`), o FastAPI já junta
+    #: sozinho, e `FiltroDeMencoes` normaliza o resto.
+    tier: Annotated[list[str] | None, Query()] = None,
+    veiculo: Annotated[list[str] | None, Query()] = None,
+    atributo: Annotated[list[str] | None, Query()] = None,
+    tema: Annotated[list[str] | None, Query()] = None,
+    perfil_autor: Annotated[list[str] | None, Query()] = None,
+    uf: Annotated[list[str] | None, Query()] = None,
+    subtema: Annotated[list[str] | None, Query()] = None,
+    autor: Annotated[list[str] | None, Query()] = None,
+    empresa: Annotated[list[str] | None, Query()] = None,
+    tema_n1: Annotated[
+        list[str] | None, Query(description="pilar (N1) da taxonomia, pelo nome")
+    ] = None,
+    tema_n2: Annotated[
+        list[str] | None, Query(description="tema estratégico (N2), pelo nome")
+    ] = None,
+    tema_n3: Annotated[
+        list[str] | None, Query(description="tema (N3) do cadastro, pelo nome")
+    ] = None,
+    sentimento: Annotated[list[str] | None, Query(description="pos, neu ou neg")] = None,
 ) -> RecorteSaida:
     """O nível 3 do pacote: o que o drawer abre quando alguém clica num dado.
 
@@ -574,19 +592,28 @@ def obter_explorador(
     usuario: UsuarioLogado,
     codigo: str,
     mes: Annotated[str, Query(description="AAAA-MM")],
-    tier: Annotated[str | None, Query()] = None,
-    veiculo: Annotated[str | None, Query()] = None,
-    atributo: Annotated[str | None, Query()] = None,
-    tema: Annotated[str | None, Query()] = None,
-    perfil_autor: Annotated[str | None, Query()] = None,
-    uf: Annotated[str | None, Query()] = None,
-    subtema: Annotated[str | None, Query()] = None,
-    autor: Annotated[str | None, Query()] = None,
-    empresa: Annotated[str | None, Query()] = None,
-    tema_n1: Annotated[str | None, Query(description="pilar (N1) da taxonomia, pelo nome")] = None,
-    tema_n2: Annotated[str | None, Query(description="tema estratégico (N2), pelo nome")] = None,
-    tema_n3: Annotated[str | None, Query(description="tema (N3) do cadastro, pelo nome")] = None,
-    sentimento: Annotated[str | None, Query(description="pos, neu ou neg")] = None,
+    #: LISTA, não `str` — MULTISSELEÇÃO por dimensão (27/11/2026): a query
+    #: string repete o parâmetro (`?tier=T1&tier=T2`), o FastAPI já junta
+    #: sozinho, e `FiltroDeMencoes` normaliza o resto.
+    tier: Annotated[list[str] | None, Query()] = None,
+    veiculo: Annotated[list[str] | None, Query()] = None,
+    atributo: Annotated[list[str] | None, Query()] = None,
+    tema: Annotated[list[str] | None, Query()] = None,
+    perfil_autor: Annotated[list[str] | None, Query()] = None,
+    uf: Annotated[list[str] | None, Query()] = None,
+    subtema: Annotated[list[str] | None, Query()] = None,
+    autor: Annotated[list[str] | None, Query()] = None,
+    empresa: Annotated[list[str] | None, Query()] = None,
+    tema_n1: Annotated[
+        list[str] | None, Query(description="pilar (N1) da taxonomia, pelo nome")
+    ] = None,
+    tema_n2: Annotated[
+        list[str] | None, Query(description="tema estratégico (N2), pelo nome")
+    ] = None,
+    tema_n3: Annotated[
+        list[str] | None, Query(description="tema (N3) do cadastro, pelo nome")
+    ] = None,
+    sentimento: Annotated[list[str] | None, Query(description="pos, neu ou neg")] = None,
 ) -> ExploradorSaida:
     """Os gráficos N1 › N2 › N3 e o mapa por UF da Síntese executiva.
 
@@ -639,19 +666,28 @@ def obter_explorador_de_veiculos(
     usuario: UsuarioLogado,
     codigo: str,
     mes: Annotated[str, Query(description="AAAA-MM")],
-    tier: Annotated[str | None, Query()] = None,
-    veiculo: Annotated[str | None, Query()] = None,
-    atributo: Annotated[str | None, Query()] = None,
-    tema: Annotated[str | None, Query()] = None,
-    perfil_autor: Annotated[str | None, Query()] = None,
-    uf: Annotated[str | None, Query()] = None,
-    subtema: Annotated[str | None, Query()] = None,
-    autor: Annotated[str | None, Query()] = None,
-    empresa: Annotated[str | None, Query()] = None,
-    tema_n1: Annotated[str | None, Query(description="pilar (N1) da taxonomia, pelo nome")] = None,
-    tema_n2: Annotated[str | None, Query(description="tema estratégico (N2), pelo nome")] = None,
-    tema_n3: Annotated[str | None, Query(description="tema (N3) do cadastro, pelo nome")] = None,
-    sentimento: Annotated[str | None, Query(description="pos, neu ou neg")] = None,
+    #: LISTA, não `str` — MULTISSELEÇÃO por dimensão (27/11/2026): a query
+    #: string repete o parâmetro (`?tier=T1&tier=T2`), o FastAPI já junta
+    #: sozinho, e `FiltroDeMencoes` normaliza o resto.
+    tier: Annotated[list[str] | None, Query()] = None,
+    veiculo: Annotated[list[str] | None, Query()] = None,
+    atributo: Annotated[list[str] | None, Query()] = None,
+    tema: Annotated[list[str] | None, Query()] = None,
+    perfil_autor: Annotated[list[str] | None, Query()] = None,
+    uf: Annotated[list[str] | None, Query()] = None,
+    subtema: Annotated[list[str] | None, Query()] = None,
+    autor: Annotated[list[str] | None, Query()] = None,
+    empresa: Annotated[list[str] | None, Query()] = None,
+    tema_n1: Annotated[
+        list[str] | None, Query(description="pilar (N1) da taxonomia, pelo nome")
+    ] = None,
+    tema_n2: Annotated[
+        list[str] | None, Query(description="tema estratégico (N2), pelo nome")
+    ] = None,
+    tema_n3: Annotated[
+        list[str] | None, Query(description="tema (N3) do cadastro, pelo nome")
+    ] = None,
+    sentimento: Annotated[list[str] | None, Query(description="pos, neu ou neg")] = None,
 ) -> ExploradorDeVeiculosSaida:
     """Os três painéis do Explorador de veículos: tier × sentimento, Top
     veículos e o Termômetro por veículo.
@@ -711,19 +747,28 @@ def obter_cargos_dos_autores(
     usuario: UsuarioLogado,
     codigo: str,
     mes: Annotated[str, Query(description="AAAA-MM")],
-    tier: Annotated[str | None, Query()] = None,
-    veiculo: Annotated[str | None, Query()] = None,
-    atributo: Annotated[str | None, Query()] = None,
-    tema: Annotated[str | None, Query()] = None,
-    perfil_autor: Annotated[str | None, Query()] = None,
-    uf: Annotated[str | None, Query()] = None,
-    subtema: Annotated[str | None, Query()] = None,
-    autor: Annotated[str | None, Query()] = None,
-    empresa: Annotated[str | None, Query()] = None,
-    tema_n1: Annotated[str | None, Query(description="pilar (N1) da taxonomia, pelo nome")] = None,
-    tema_n2: Annotated[str | None, Query(description="tema estratégico (N2), pelo nome")] = None,
-    tema_n3: Annotated[str | None, Query(description="tema (N3) do cadastro, pelo nome")] = None,
-    sentimento: Annotated[str | None, Query(description="pos, neu ou neg")] = None,
+    #: LISTA, não `str` — MULTISSELEÇÃO por dimensão (27/11/2026): a query
+    #: string repete o parâmetro (`?tier=T1&tier=T2`), o FastAPI já junta
+    #: sozinho, e `FiltroDeMencoes` normaliza o resto.
+    tier: Annotated[list[str] | None, Query()] = None,
+    veiculo: Annotated[list[str] | None, Query()] = None,
+    atributo: Annotated[list[str] | None, Query()] = None,
+    tema: Annotated[list[str] | None, Query()] = None,
+    perfil_autor: Annotated[list[str] | None, Query()] = None,
+    uf: Annotated[list[str] | None, Query()] = None,
+    subtema: Annotated[list[str] | None, Query()] = None,
+    autor: Annotated[list[str] | None, Query()] = None,
+    empresa: Annotated[list[str] | None, Query()] = None,
+    tema_n1: Annotated[
+        list[str] | None, Query(description="pilar (N1) da taxonomia, pelo nome")
+    ] = None,
+    tema_n2: Annotated[
+        list[str] | None, Query(description="tema estratégico (N2), pelo nome")
+    ] = None,
+    tema_n3: Annotated[
+        list[str] | None, Query(description="tema (N3) do cadastro, pelo nome")
+    ] = None,
+    sentimento: Annotated[list[str] | None, Query(description="pos, neu ou neg")] = None,
 ) -> CargosDosAutoresSaida:
     """O "Tracking dos cargos dos autores" da Sociedade digital: volume e
     termômetro por cargo, e os autores de cada cargo com o impacto na nota.

@@ -423,7 +423,10 @@ def condicoes_do_filtro(filtro: FiltroDeMencoes | None) -> list:
         (Mencao.autor, filtro.autor),
         (Mencao.sentimento, filtro.sentimento),
     )
-    condicoes = [coluna == valor for coluna, valor in de_cada if valor]
+    #: `.in_(tupla)`, e não `== valor`: cada dimensão é MULTISSELEÇÃO (OR por
+    #: dentro — marcar dois tiers é "um OU outro"), e o `and` entre as
+    #: condições de dimensões diferentes continua de fora desta lista.
+    condicoes = [coluna.in_(valores) for coluna, valores in de_cada if valores]
     if filtro.uf:
         #: O ESTADO CASA PELAS TRÊS FORMAS, e aqui a assimetria é do nosso próprio
         #: modelo: `mencao.uf` guarda o NOME ("Santa Catarina" — ver `para_uf`), o
@@ -432,7 +435,9 @@ def condicoes_do_filtro(filtro: FiltroDeMencoes | None) -> list:
         #: recebido entra no conjunto de todo jeito: é por ele que o que vem da
         #: barra de filtros continua casando, e que estado estrangeiro sem sigla
         #: ("Comunidade de Madrid") casa pelo texto do fornecedor.
-        formas = {filtro.uf, para_uf(filtro.uf), para_sigla(filtro.uf)}
+        formas: set[str] = set()
+        for valor in filtro.uf:
+            formas.update({valor, para_uf(valor), para_sigla(valor)})
         condicoes.append(Mencao.uf.in_(sorted(forma for forma in formas if forma)))
     if filtro.empresa:
         #: A CONCESSIONÁRIA, pela regra 2 — e aqui o efeito é o maior: o rótulo
@@ -443,17 +448,17 @@ def condicoes_do_filtro(filtro: FiltroDeMencoes | None) -> list:
         #: condição fica. Ver `tests/test_filtro_por_concessionaria.py`.
         condicoes.append(
             or_(
-                Mencao.unidade_texto == filtro.empresa,
+                Mencao.unidade_texto.in_(filtro.empresa),
                 Mencao.unidade_negocio_id.in_(
                     select(UnidadeNegocio.id)
-                    .where(UnidadeNegocio.nome == filtro.empresa)
+                    .where(UnidadeNegocio.nome.in_(filtro.empresa))
                     .scalar_subquery()
                 ),
             )
         )
     if filtro.atributo:
         condicoes.append(
-            or_(Mencao.atributo == filtro.atributo, ATRIBUTO_SEM_PREFIXO == filtro.atributo)
+            or_(Mencao.atributo.in_(filtro.atributo), ATRIBUTO_SEM_PREFIXO.in_(filtro.atributo))
         )
     if filtro.tema_texto:
         #: O TEMA, pela regra 2: o rótulo é `coalesce(Tema.nome,
@@ -462,9 +467,9 @@ def condicoes_do_filtro(filtro: FiltroDeMencoes | None) -> list:
         #: barra, e comparar só o texto cru não achava nenhuma menção.
         condicoes.append(
             or_(
-                Mencao.tema_texto == filtro.tema_texto,
+                Mencao.tema_texto.in_(filtro.tema_texto),
                 Mencao.tema_id.in_(
-                    select(Tema.id).where(Tema.nome == filtro.tema_texto).scalar_subquery()
+                    select(Tema.id).where(Tema.nome.in_(filtro.tema_texto)).scalar_subquery()
                 ),
             )
         )
@@ -472,7 +477,7 @@ def condicoes_do_filtro(filtro: FiltroDeMencoes | None) -> list:
     #: dentro dele, um tema estratégico estreita, como no CRM.
     if filtro.tema_n3:
         condicoes.append(
-            Mencao.tema_id.in_(select(Tema.id).where(Tema.nome == filtro.tema_n3).scalar_subquery())
+            Mencao.tema_id.in_(select(Tema.id).where(Tema.nome.in_(filtro.tema_n3)).scalar_subquery())
         )
     if filtro.tema_n2:
         condicoes.append(
@@ -480,13 +485,13 @@ def condicoes_do_filtro(filtro: FiltroDeMencoes | None) -> list:
                 #: A CHAVE DA `0098` PRIMEIRO, e a derivação por `tema_id` depois.
                 Mencao.macro_tema_id.in_(
                     select(MacroTema.id)
-                    .where(MacroTema.nome == filtro.tema_n2)
+                    .where(MacroTema.nome.in_(filtro.tema_n2))
                     .scalar_subquery()
                 ),
                 Mencao.tema_id.in_(
                     select(Tema.id)
                     .join(MacroTema, MacroTema.id == Tema.macro_tema_id)
-                    .where(MacroTema.nome == filtro.tema_n2)
+                    .where(MacroTema.nome.in_(filtro.tema_n2))
                     .scalar_subquery()
                 ),
             )
@@ -511,15 +516,15 @@ def condicoes_do_filtro(filtro: FiltroDeMencoes | None) -> list:
             or_(
                 Mencao.bloco_tema_id.in_(
                     select(BlocoTema.id)
-                    .where(BlocoTema.nome == filtro.tema_n1)
+                    .where(BlocoTema.nome.in_(filtro.tema_n1))
                     .scalar_subquery()
                 ),
-                Mencao.tema_texto == filtro.tema_n1,
+                Mencao.tema_texto.in_(filtro.tema_n1),
                 Mencao.tema_id.in_(
                     select(Tema.id)
                     .join(MacroTema, MacroTema.id == Tema.macro_tema_id)
                     .join(BlocoTema, BlocoTema.id == MacroTema.bloco_tema_id)
-                    .where(BlocoTema.nome == filtro.tema_n1)
+                    .where(BlocoTema.nome.in_(filtro.tema_n1))
                     .scalar_subquery()
                 ),
             )
