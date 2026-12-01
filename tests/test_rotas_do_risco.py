@@ -576,6 +576,40 @@ def test_o_LIMITE_DO_SELETOR_e_cem(da_plataforma, sessao, com_incidentes):
     assert de_cem["cargo"]["quantos"] == 101
 
 
+def test_a_HOLDING_vem_primeiro_na_concessionaria(da_plataforma, sessao, com_incidentes):
+    """"Holding / corporativo" em primeiro, mesmo sem ser o primeiro alfabético.
+
+    Achado 01/12/2026 (PPT "Considerações Painel KPIs e Risck", slide 17): o
+    dono do produto quer olhar o índice da holding isolado das concessionárias,
+    e a ordem alfabética simples a enterrava no meio dos 56 nomes. Os dois
+    nomes extras (um antes, um depois na ordem alfabética) provam que o
+    destaque é do valor, e não um acaso de ordenação.
+    """
+    from sqlalchemy import select as _select
+
+    from app.banco.tabelas_score import ScoreFonte as _Fonte
+    from tests.test_rastreio_de_riscos import _mencao
+
+    tema = com_incidentes
+    bites = sessao.scalar(_select(_Fonte).where(_Fonte.codigo == "bites"))
+
+    antes_na_ordem = _mencao(sessao, bites, tema, "neg", dia=12)
+    antes_na_ordem.unidade_texto = "Aguas do Rio"
+    depois_na_ordem = _mencao(sessao, bites, tema, "neg", dia=13)
+    depois_na_ordem.unidade_texto = "Zeta Saneamento"
+    da_holding = _mencao(sessao, bites, tema, "neg", dia=14)
+    da_holding.unidade_texto = "Holding / corporativo"
+    sessao.flush()
+
+    de_unidade = {
+        d["chave"]: d
+        for d in da_plataforma.get("/api/score/riscos/opcoes?fonte=bites").json()["dimensoes"]
+    }
+    valores = de_unidade["unidade"]["valores"]
+    assert valores[0] == "Holding / corporativo"
+    assert set(valores[1:]) >= {"Aguas do Rio", "Zeta Saneamento"}
+
+
 # -- as médias da revisão: a ausência estrutural e a recorrência -----------------
 
 

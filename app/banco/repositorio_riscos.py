@@ -1111,6 +1111,14 @@ DIMENSOES_QUE_NOMEIAM_PESSOA: frozenset[str] = frozenset({"autor"})
 #: Bites, como busca de verdade, que é o caso que o teto existe para evitar.
 VALORES_QUE_CABEM_NUM_SELETOR = 100
 
+#: A HOLDING EM PRIMEIRO NA CONCESSIONÁRIA: pedido do dono do produto
+#: (01/12/2026) — ele olha o índice da holding isolado das concessionárias, e a
+#: ordem alfabética simples (ver `dimensoes_do_recorte`) enterrava "Holding /
+#: corporativo" no meio dos 56 nomes. É o registro nº1 do cadastro de unidades
+#: de negócio (`0001_fundacao.sql`), não um nome de concessionária qualquer —
+#: por isso o destaque é só dele, e só na dimensão `unidade`.
+NOME_DA_HOLDING = "Holding / corporativo"
+
 
 @dataclass(frozen=True, slots=True)
 class DimensaoDoRecorte:
@@ -1237,6 +1245,8 @@ def dimensoes_do_recorte(
             #: o filtro não teria o que oferecer nem depois de trocar o período.
             continue
         valores = valores_de.get(chave, [])
+        if chave == "unidade" and NOME_DA_HOLDING in valores:
+            valores = [NOME_DA_HOLDING] + [v for v in valores if v != NOME_DA_HOLDING]
         cabe = len(valores) <= VALORES_QUE_CABEM_NUM_SELETOR
         achadas.append(
             DimensaoDoRecorte(
