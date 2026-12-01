@@ -1101,10 +1101,15 @@ DIMENSOES_QUE_NOMEIAM_PESSOA: frozenset[str] = frozenset({"autor"})
 
 #: ACIMA DE QUANTOS VALORES uma dimensão deixa de ser lista e passa a ser busca.
 #:
-#: 40 porque `uf` tem 27 e `unidade` 56: a praça cabe num seletor, a
-#: concessionária já não — e `autor`, com 1.157 valores na Bites, seria um
-#: seletor que ninguém percorre. A tela decide pelo `tipo` que vem na resposta.
-VALORES_QUE_CABEM_NUM_SELETOR = 40
+#: ERA 40 — e isso derrubava `unidade` (56 valores) pro modo "busca" mesmo
+#: sem a tela nunca ter implementado esse modo: o filtro de Concessionária
+#: no Risk Tracking abria sem nenhuma opção (achado em 01/12/2026, PPT
+#: "Considerações Painel KPIs e Risck", slide 17). O teto subiu pra 100 —
+#: cobre `uf` (27) e `unidade` (56) com folga, do mesmo jeito que o filtro de
+#: Empresa nas Lentes já aceita listas grandes com busca client-side (ver
+#: `CampoSuspenso.tsx`) — e continua deixando `autor`, com 1.157 valores na
+#: Bites, como busca de verdade, que é o caso que o teto existe para evitar.
+VALORES_QUE_CABEM_NUM_SELETOR = 100
 
 
 @dataclass(frozen=True, slots=True)
