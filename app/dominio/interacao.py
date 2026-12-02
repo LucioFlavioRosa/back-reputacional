@@ -349,14 +349,17 @@ class Interacao:
         # planejada de verdade, e só barram o que é obviamente erro de
         # digitação.
         hoje = hoje or date.today()
+        #: dd/mm/aaaa na mensagem — "2026-05-07" é formato de banco, não o que
+        #: a tela mostra nem o que a pessoa digitou.
+        legivel = self.data_interacao.strftime("%d/%m/%Y")
         if self.data_interacao.year < hoje.year - ANOS_NO_PASSADO_PERMITIDOS:
             raise RegraViolada(
-                f"Data da interação muito antiga: {self.data_interacao}. "
+                f"Data da interação muito antiga: {legivel}. "
                 "Confira se o ano não está digitado errado."
             )
         if self.data_interacao.year > hoje.year + ANOS_NO_FUTURO_PERMITIDOS:
             raise RegraViolada(
-                f"Data da interação muito no futuro: {self.data_interacao}. "
+                f"Data da interação muito no futuro: {legivel}. "
                 "Confira se o ano não está digitado errado."
             )
 

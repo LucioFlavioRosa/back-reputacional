@@ -73,6 +73,12 @@ def test_data_da_interacao_no_passado_distante_e_recusada():
         nova(data_interacao=date(1926, 11, 25))
 
 
+def test_mensagem_da_data_invalida_e_em_dd_mm_aaaa():
+    with pytest.raises(RegraViolada, match=r"25/11/2926") as excinfo:
+        nova(data_interacao=date(2926, 11, 25))
+    assert "2926-11-25" not in str(excinfo.value)
+
+
 def test_data_da_interacao_dentro_da_janela_e_aceita():
     """A janela é larga de propósito — carga histórica real e agenda
     planejada de verdade não podem esbarrar nela."""
