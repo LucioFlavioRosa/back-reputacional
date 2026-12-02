@@ -540,12 +540,15 @@ def test_o_AUTOR_so_aparece_para_quem_VE_O_DIRETORIO(da_plataforma, do_score, se
     assert "autor" not in {d["chave"] for d in de_quem_nao_ve["dimensoes"]}
 
 
-def test_o_LIMITE_DO_SELETOR_e_quarenta(da_plataforma, sessao, com_incidentes):
-    """O achado BAIXO: o limite 40/41 não tinha prova.
+def test_o_LIMITE_DO_SELETOR_e_cem(da_plataforma, sessao, com_incidentes):
+    """O achado BAIXO: o limite 100/101 não tinha prova.
 
-    Em 40 a dimensão vem como `lista` com os valores; em 41, como `busca` sem
-    eles — mandar quarenta e um valores para a tela desenhar um seletor que
-    ninguém percorre é peso sem uso.
+    Em 100 a dimensão vem como `lista` com os valores; em 101, como `busca`
+    sem eles — mandar cento e um valores para a tela desenhar um seletor que
+    ninguém percorre é peso sem uso. (Era 40/41 até 01/12/2026: o filtro de
+    Concessionária no Risk Tracking — 56 valores — caía nesse teto sem a tela
+    nunca ter implementado o modo "busca"; o teto subiu pra cobrir `unidade`
+    com folga e continuar excluindo `autor`, com 1.157 valores na Bites.)
     """
     from sqlalchemy import select as _select
 
@@ -555,22 +558,56 @@ def test_o_LIMITE_DO_SELETOR_e_quarenta(da_plataforma, sessao, com_incidentes):
     tema = com_incidentes
     bites = sessao.scalar(_select(_Fonte).where(_Fonte.codigo == "bites"))
 
-    #: QUARENTA CARGOS DISTINTOS: ainda é lista.
-    for numero in range(40):
+    #: CEM CARGOS DISTINTOS: ainda é lista.
+    for numero in range(100):
         linha = _mencao(sessao, bites, tema, "neg", dia=5 + (numero % 20))
-        linha.cargo = f"cargo zz{numero:02d}"
+        linha.cargo = f"cargo zz{numero:03d}"
     sessao.flush()
 
-    de_quarenta = {
+    de_cem = {
         d["chave"]: d
         for d in da_plataforma.get("/api/score/riscos/opcoes?fonte=bites").json()[
             "dimensoes"
         ]
     }
-    #: A semente já tem `vereador`, então aqui são 41 — e por isso vira busca.
-    assert de_quarenta["cargo"]["tipo"] == "busca"
-    assert de_quarenta["cargo"]["valores"] == []
-    assert de_quarenta["cargo"]["quantos"] == 41
+    #: A semente já tem `vereador`, então aqui são 101 — e por isso vira busca.
+    assert de_cem["cargo"]["tipo"] == "busca"
+    assert de_cem["cargo"]["valores"] == []
+    assert de_cem["cargo"]["quantos"] == 101
+
+
+def test_a_HOLDING_vem_primeiro_na_concessionaria(da_plataforma, sessao, com_incidentes):
+    """"Holding / corporativo" em primeiro, mesmo sem ser o primeiro alfabético.
+
+    Achado 01/12/2026 (PPT "Considerações Painel KPIs e Risck", slide 17): o
+    dono do produto quer olhar o índice da holding isolado das concessionárias,
+    e a ordem alfabética simples a enterrava no meio dos 56 nomes. Os dois
+    nomes extras (um antes, um depois na ordem alfabética) provam que o
+    destaque é do valor, e não um acaso de ordenação.
+    """
+    from sqlalchemy import select as _select
+
+    from app.banco.tabelas_score import ScoreFonte as _Fonte
+    from tests.test_rastreio_de_riscos import _mencao
+
+    tema = com_incidentes
+    bites = sessao.scalar(_select(_Fonte).where(_Fonte.codigo == "bites"))
+
+    antes_na_ordem = _mencao(sessao, bites, tema, "neg", dia=12)
+    antes_na_ordem.unidade_texto = "Aguas do Rio"
+    depois_na_ordem = _mencao(sessao, bites, tema, "neg", dia=13)
+    depois_na_ordem.unidade_texto = "Zeta Saneamento"
+    da_holding = _mencao(sessao, bites, tema, "neg", dia=14)
+    da_holding.unidade_texto = "Holding / corporativo"
+    sessao.flush()
+
+    de_unidade = {
+        d["chave"]: d
+        for d in da_plataforma.get("/api/score/riscos/opcoes?fonte=bites").json()["dimensoes"]
+    }
+    valores = de_unidade["unidade"]["valores"]
+    assert valores[0] == "Holding / corporativo"
+    assert set(valores[1:]) >= {"Aguas do Rio", "Zeta Saneamento"}
 
 
 # -- as médias da revisão: a ausência estrutural e a recorrência -----------------
