@@ -39,6 +39,13 @@ MODALIDADES = ("presencial", "online", "hibrida")
 
 MOMENTOS_DE_MATERIAL = ("apoio", "obtido", "produzido")
 
+#: QUANTO UMA DATA DE INTERAÇÃO PODE SE AFASTAR DE HOJE sem virar erro de
+#: digitação — ver `Interacao.revalidar`. Largos de propósito: o passado cobre
+#: qualquer carga histórica real; o futuro, qualquer agenda planejada de
+#: verdade (a maior janela de "Próximos X dias" do Recorte do CRM é 360 dias).
+ANOS_NO_PASSADO_PERMITIDOS = 15
+ANOS_NO_FUTURO_PERMITIDOS = 3
+
 #: Quem declinou. A leitura estratégica é oposta nos dois casos: declinar é
 #: escolha da Aegea; ser declinado é porta que se fechou.
 LADOS = ("aegea", "outra_parte")
@@ -330,8 +337,29 @@ class Interacao:
 
     # -- invariantes ---------------------------------------------------------
 
-    def revalidar(self) -> None:
+    def revalidar(self, hoje: date | None = None) -> None:
         """Garante que o agregado está íntegro. Chamado na criação e na edição."""
+        # UM DÍGITO A MAIS NO ANO NÃO PODE VIRAR AGENDA DE 2926 — achado em
+        # produção (02/12/2026): um registro com esse erro de digitação
+        # (2926 em vez de 2026) sumia na ordenação por data mais recente do
+        # banco inteiro, e o Painel tentava desenhar os ~10.800 meses vazios
+        # entre ele e o resto da série — gráfico em branco pro CRM inteiro, por
+        # UM dígito. Os limites são largos de propósito: cobrem qualquer
+        # registro histórico real já importado e qualquer agenda futura
+        # planejada de verdade, e só barram o que é obviamente erro de
+        # digitação.
+        hoje = hoje or date.today()
+        if self.data_interacao.year < hoje.year - ANOS_NO_PASSADO_PERMITIDOS:
+            raise RegraViolada(
+                f"Data da interação muito antiga: {self.data_interacao}. "
+                "Confira se o ano não está digitado errado."
+            )
+        if self.data_interacao.year > hoje.year + ANOS_NO_FUTURO_PERMITIDOS:
+            raise RegraViolada(
+                f"Data da interação muito no futuro: {self.data_interacao}. "
+                "Confira se o ano não está digitado errado."
+            )
+
         # A MESMA REGRA DO `check` DO BANCO, aqui para dar a mensagem. O banco
         # protege o dado; ele nao sabe dizer que "remoto" nao existe e que o
         # valor procurado e "online".
