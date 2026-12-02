@@ -38,10 +38,11 @@ _engine = create_engine(URL, pool_pre_ping=True)
 _TIPO_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 #: As colunas que o cadastro da Clipei espera.
+#: "Tier", não "Aegea Tier" — ver migration 0123.
 _CABECALHO = [
     "Data",
     "Classificação",
-    "Aegea Tier",
+    "Tier",
     "Veículo",
     "Público-alvo",
     "Subcategoria",

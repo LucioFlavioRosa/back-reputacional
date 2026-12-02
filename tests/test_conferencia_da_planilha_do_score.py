@@ -44,7 +44,7 @@ def sessao():
 _CABECALHO = [
     "Data",
     "Classificação",
-    "Aegea Tier",
+    "Tier",
     "Veículo",
     "Público-alvo",
     "Subcategoria",
@@ -77,7 +77,7 @@ def _linha(veiculo: str, **extra) -> dict:
     base = {
         "Data": "2026-08-10",
         "Classificação": "POSITIVA",
-        "Aegea Tier": "Relevante",
+        "Tier": "Relevante",
         "Veículo": veiculo,
         "Público-alvo": "Opinião Pública",
         "Subcategoria": "Tarifa",

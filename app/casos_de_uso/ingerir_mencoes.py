@@ -1341,9 +1341,10 @@ def veiculos_da_planilha(
     #: cadastro — e a planilha a traz. Sem isto a ingestão cria o veículo jogando
     #: fora uma coluna que estava no arquivo.
     #:
-    #: PELO MAPEAMENTO, como o resto: na Clipei a coluna se chama "Aegea Tier", e
-    #: as fontes de rede social não mapeiam `tier` nenhum — o perfil nasce sem
-    #: relevância, que é a verdade.
+    #: PELO MAPEAMENTO, como o resto: na Clipei a coluna se chama "Tier" (ver
+    #: `0123_a_clipei_sobe_sem_ajuste_manual_de_coluna.sql`), e as fontes de rede
+    #: social não mapeiam `tier` nenhum — o perfil nasce sem relevância, que é a
+    #: verdade.
     coluna_do_tier = mapeamento.colunas.get("tier")
     achados: dict[str, dict[str, object]] = {}
     for linha in _linhas_da_aba(conteudo, mapeamento):

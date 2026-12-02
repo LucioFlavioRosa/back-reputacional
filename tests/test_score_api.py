@@ -673,9 +673,12 @@ def test_o_mes_que_o_arquivo_nao_traz_fica_intacto(cliente_do_score, sessao):
 
 
 def _clipping(linhas: list[list]) -> bytes:
+    #: "Tier", e não "Aegea Tier" — o export BRUTO da Clipei vem assim; é o
+    #: cadastro da fonte que mudou pra ler o nome real, não o fornecedor que
+    #: passou a mandar um prefixo (ver `0123`).
     return _planilha(
         "Clipping",
-        ["Data", "Classificação", "Aegea Tier", "Atributo", "Veículo",
+        ["Data", "Classificação", "Tier", "Atributo", "Veículo",
          "Público-alvo", "Subcategoria"],
         linhas,
     )

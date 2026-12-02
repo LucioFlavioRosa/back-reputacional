@@ -88,7 +88,7 @@ def contador(monkeypatch) -> list[str]:
 
 CABECALHO = [
     "ID", "Data", "Veículo", "Atributo", "Subcategoria", "Classificação",
-    "Empresa", "Aegea Tier", "Arquivo/Link", "Título", "Estado do Veículo",
+    "Empresa", "Tier", "Arquivo/Link", "Título", "Estado do Veículo",
     "Público-alvo",
 ]
 

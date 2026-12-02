@@ -42,7 +42,7 @@ _TIPO_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 _CABECALHO = [
     "Data",
     "Classificação",
-    "Aegea Tier",
+    "Tier",
     "Veículo",
     "Público-alvo",
     "Subcategoria",

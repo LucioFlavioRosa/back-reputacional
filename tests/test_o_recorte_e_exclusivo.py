@@ -64,7 +64,7 @@ def _planilha() -> bytes:
             "Veículo",
             "Título",
             "Atributo",
-            "Aegea Tier",
+            "Tier",
             "Público-alvo",
             "Subcategoria",
         ]
