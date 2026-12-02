@@ -59,6 +59,33 @@ def test_uf_e_obrigatoria_e_validada():
         nova(uf="ZZ")
 
 
+def test_data_da_interacao_no_futuro_distante_e_recusada():
+    """Achado em produção (02/12/2026): um dígito a mais no ano (2926 em vez
+    de 2026) virava o registro mais "recente" do banco e o Painel tentava
+    desenhar ~10.800 meses vazios até ele — gráfico em branco pro CRM
+    inteiro, por um erro de digitação. A regra barra na entrada."""
+    with pytest.raises(RegraViolada, match="muito no futuro"):
+        nova(data_interacao=date(2926, 11, 25))
+
+
+def test_data_da_interacao_no_passado_distante_e_recusada():
+    with pytest.raises(RegraViolada, match="muito antiga"):
+        nova(data_interacao=date(1926, 11, 25))
+
+
+def test_mensagem_da_data_invalida_e_em_dd_mm_aaaa():
+    with pytest.raises(RegraViolada, match=r"25/11/2926") as excinfo:
+        nova(data_interacao=date(2926, 11, 25))
+    assert "2926-11-25" not in str(excinfo.value)
+
+
+def test_data_da_interacao_dentro_da_janela_e_aceita():
+    """A janela é larga de propósito — carga histórica real e agenda
+    planejada de verdade não podem esbarrar nela."""
+    assert nova(data_interacao=date(2015, 1, 1)).data_interacao == date(2015, 1, 1)
+    assert nova(data_interacao=date(2028, 1, 1)).data_interacao == date(2028, 1, 1)
+
+
 def test_areas_aceita_varias_e_comeca_vazia():
     """Mesmo padrão de `temas`: tupla de ids, vazia por padrão, várias por
     interação — ver `0029_area_interna.sql`."""
