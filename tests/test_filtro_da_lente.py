@@ -203,7 +203,7 @@ def test_ultimas_materias_volta_ao_dossie_e_bate_com_o_modal(sessao, imprensa_de
     sem precisar clicar."""
     dossie = _dossie(sessao)
 
-    assert dossie.ultimas_materias.titulo == "Últimas matérias"
+    assert dossie.ultimas_materias.titulo == "Matérias Recentes"
     assert dossie.ultimas_materias.tipo == "tabela"
     assert len(dossie.ultimas_materias.dados) == 6
     assert dossie.ultimas_materias.dados == _itens(sessao).dados

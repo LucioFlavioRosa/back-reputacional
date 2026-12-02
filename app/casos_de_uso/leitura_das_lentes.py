@@ -1129,7 +1129,7 @@ def materias_recentes(
     if repositorio_lentes.lente_e_interna(sessao, lente.id):
         return _bloco(
             "tabela",
-            "Últimas matérias",
+            "Matérias Recentes",
             [],
             Ficha(
                 origem=Procedencia.CRM,
@@ -1144,7 +1144,7 @@ def materias_recentes(
     if lente.codigo not in LENTES_COM_VEICULO_E_TIER:
         return _bloco(
             "tabela",
-            "Últimas matérias",
+            "Matérias Recentes",
             [],
             Ficha(
                 origem=Procedencia.PLANILHA,
@@ -1196,7 +1196,7 @@ def materias_recentes(
     ]
     return _bloco(
         "tabela",
-        "Últimas matérias",
+        "Matérias Recentes",
         linhas,
         Ficha(
             origem=Procedencia.PLANILHA,
