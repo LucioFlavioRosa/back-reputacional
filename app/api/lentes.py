@@ -91,9 +91,18 @@ rotas = APIRouter(
 
 Sessao = SessaoDoPedido
 
-#: Quantos meses a evolução mostra. Fixos, e não "os que têm dado": o buraco
-#: faz parte da leitura — ver `repositorio_lentes.meses_ate`.
-MESES_DA_EVOLUCAO = 8
+#: Quantos meses a evolução do dossiê mostra. Fixos, e não "os que têm dado": o
+#: buraco faz parte da leitura — ver `repositorio_lentes.meses_ate`. 12, e não
+#: 8 (valor até 2026-12-03): janela de 8 meses deixava o ano incompleto na
+#: tela — corrida, e não ano civil fixo, então nem sempre bate jan-dez exato,
+#: mas cobre o ano todo quando o mês escolhido é dezembro. Ver pedido do Jones.
+MESES_DA_EVOLUCAO = 12
+
+#: Quantos meses o `/recorte` (drill-down filtrado) mostra. SEPARADA da
+#: evolução do dossiê de propósito: aumentar a primeira não deve mudar sem
+#: querer o custo nem o comportamento do recorte, que tem o seu próprio perfil
+#: medido (`tests/test_recorte_da_lente.py`, ~21 ms para 8 meses).
+MESES_DO_RECORTE = 8
 
 FICHA_DO_DESTAQUE = Ficha(
     origem=Procedencia.CALCULO,
@@ -401,7 +410,7 @@ def obter_recorte(
         sentimento=sentimento,
     )
     calibracao = repositorio_score.calibracao_vigente(sessao)
-    meses = repositorio_lentes.meses_ate(alvo, MESES_DA_EVOLUCAO)
+    meses = repositorio_lentes.meses_ate(alvo, MESES_DO_RECORTE)
     trilha = trilha_do_recorte(lente.codigo, filtro)
 
     #: A LENTE QUE SE LÊ DESTE BANCO NÃO TEM O QUE RECORTAR: o filtro é de

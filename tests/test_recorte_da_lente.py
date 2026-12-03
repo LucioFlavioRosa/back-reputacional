@@ -32,7 +32,7 @@ import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from app.api.lentes import MESES_DA_EVOLUCAO, obter_recorte
+from app.api.lentes import MESES_DO_RECORTE, obter_recorte
 from app.banco.tabelas_score import Mencao, ScoreFonte, ScoreMesFonte
 from app.dominio.score import FiltroDeMencoes, peso_do_cargo, peso_do_engajamento
 from tests.apoio_da_fonte_interna import ligar_o_crm
@@ -195,7 +195,7 @@ def test_o_historico_do_recorte_tem_um_mes_por_celula(sessao, sociedade_de_junho
     a lado, fazem quem compara os dois concluir que um deles está errado."""
     recorte = _recorte(sessao, uf="RJ")
 
-    assert len(recorte.historico) == MESES_DA_EVOLUCAO
+    assert len(recorte.historico) == MESES_DO_RECORTE
     deste_mes = recorte.historico[-1]
     assert deste_mes["mes"] == "2026-06"
     assert deste_mes["itens"] == 4
