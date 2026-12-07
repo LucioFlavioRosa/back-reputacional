@@ -1277,10 +1277,20 @@ def _kpis_da_imprensa(
                 else "nenhum mês com base"
             ),
         ),
+        #: SEPARADAS, E NÃO SOMADAS (achado da Aegea, PPT Leva 2, slide 25): um
+        #: único percentual de "positivas ou neutras" lê como se a nota
+        #: estivesse inflada de propósito — a pessoa vê 75% e lê "positivo". O
+        #: DOSSIÊ TEM SEMPRE QUATRO KPIs (ver
+        #: `test_o_dossie_tem_sempre_quatro_kpis_e_dois_paineis`), então as duas
+        #: fatias continuam no mesmo cartão — só que as duas em destaque, e não
+        #: uma somada ao positivo e a outra escondida no detalhe.
         KpiSaida(
-            rotulo="Positivas ou neutras",
-            valor=_pct((positivas + neutras) / total if total else None),
-            detalhe=f"{_num(positivas)} positivas",
+            rotulo="Positivas",
+            valor=_pct(positivas / total if total else None),
+            detalhe=(
+                f"{_pct(neutras / total if total else None)} neutras · "
+                f"{_num(neutras)} matérias"
+            ),
         ),
         KpiSaida(
             rotulo="Pico negativo",
