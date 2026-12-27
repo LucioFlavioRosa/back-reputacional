@@ -1,0 +1,4 @@
+# Piloto isolado da integração do núcleo. O CI completo do projeto continua em ci.yml.
+source = "app"
+test_command = "{python} -m pytest tests/test_dominio_dos_riscos.py -q --cov=app.dominio.riscos --cov-report=xml:{coverage_report} --cov-report="
+duplication_format = "python"
