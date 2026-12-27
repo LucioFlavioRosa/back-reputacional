@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   piloto:
-    uses: LucioFlavioRosa/kit_engfenharia/.github/workflows/quality-gates.yml@b6edad4d3e650d214b9d2df1564eabe519792882
+    uses: LucioFlavioRosa/kit_engfenharia/.github/workflows/quality-gates.yml@v1.0.0
     with:
       install-command: ":"
 
@@ -38,7 +38,7 @@ jobs:
       - name: Executar a mesma Action com falha esperada
         id: gates
         continue-on-error: true
-        uses: LucioFlavioRosa/kit_engfenharia/gates@7b455e1cd517c92f6ed371b8c1733a67aa1a2af4
+        uses: LucioFlavioRosa/kit_engfenharia/gates@v1.0.0
         with:
           install-command: ":"
       - name: Verificar o motivo da falha e a identidade do relatório
@@ -55,7 +55,7 @@ jobs:
 
           data = json.loads(Path(os.environ["REPORT"]).read_text())
           assert os.environ["OUTCOME"] == "failure"
-          assert data["schema_version"] == 1 and data["kit_version"] == "1.0.0rc1"
+          assert data["schema_version"] == 1 and data["kit_version"] == "1.0.0"
           assert data["head_sha"] == os.environ["EXPECTED_HEAD"]
           assert "ai_review" not in data
           if os.environ["SCENARIO"] == "configuration":
