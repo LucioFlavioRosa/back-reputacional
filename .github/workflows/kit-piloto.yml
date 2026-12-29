@@ -1,0 +1,68 @@
+name: Piloto do kit de engenharia
+
+on:
+  push:
+    branches: [test/kit-v2.1.0]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  piloto:
+    uses: LucioFlavioRosa/kit_engfenharia/.github/workflows/quality-gates.yml@v2.1.0
+    with:
+      install-command: ":"
+
+  controles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [violation, configuration]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Simular falha apenas no runner descartável
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          if [ "$SCENARIO" = configuration ]; then
+            echo 'source = [' > quality-gates.toml
+          else
+            printf '\n\ndef test_controle_do_piloto():\n    assert False, "falha intencional"\n' >> tests/test_dominio_dos_riscos.py
+          fi
+      - name: Executar a mesma Action com falha esperada
+        id: gates
+        continue-on-error: true
+        uses: LucioFlavioRosa/kit_engfenharia/gates@v2.1.0
+        with:
+          install-command: ":"
+      - name: Verificar o motivo da falha e a identidade do relatório
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+          REPORT: ${{ steps.gates.outputs.report-path }}
+          OUTCOME: ${{ steps.gates.outcome }}
+          EXPECTED_HEAD: ${{ github.sha }}
+        shell: python
+        run: |
+          import json
+          import os
+          from pathlib import Path
+
+          data = json.loads(Path(os.environ["REPORT"]).read_text())
+          assert os.environ["OUTCOME"] == "failure"
+          assert data["schema_version"] == 1 and data["kit_version"] == "2.1.0"
+          assert data["head_sha"] == os.environ["EXPECTED_HEAD"]
+          assert "ai_review" not in data
+          if os.environ["SCENARIO"] == "configuration":
+              assert data["exit_code"] == 2 and data["error"]["kind"] == "configuracao"
+          else:
+              assert data["exit_code"] == 1 and data["error"] is None
+              tests = next(g for g in data["gates"] if g["gate"] == "testes")
+              assert tests["status"] == "FALHOU"
+              assert "test_controle_do_piloto" in str(tests["evidence"])
